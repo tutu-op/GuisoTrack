@@ -1,0 +1,9 @@
+{
+  "name": "guisotrack",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm install --prefix frontend && npm run build --prefix frontend && npm install --prefix backend && rm -rf backend/public && cp -r frontend/dist backend/public",
+    "start": "node backend/src/server.js"
+  }
+}
