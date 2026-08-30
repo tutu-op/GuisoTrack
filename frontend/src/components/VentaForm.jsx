@@ -13,6 +13,7 @@ function filaVacia(nombre = '') {
 
 export default function VentaForm({ sucursalId, onGuardado, onError }) {
   const [fecha, setFecha] = useState(hoyISO());
+  const [costoPan, setCostoPan] = useState('');
   const [guisados, setGuisados] = useState([filaVacia(), filaVacia(), filaVacia()]);
   const [aguas, setAguas] = useState(AGUAS_DEFAULT.map((n) => filaVacia(n)));
   const [catalogoGuisados, setCatalogoGuisados] = useState([]);
@@ -53,12 +54,14 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
       await api.guardarVenta({
         sucursal_id: sucursalId,
         fecha,
+        costo_pan_unitario: Number(costoPan) || 0,
         guisados: limpiar(guisados),
         aguas: limpiar(aguas),
       });
 
       setGuisados([filaVacia(), filaVacia(), filaVacia()]);
       setAguas(AGUAS_DEFAULT.map((n) => filaVacia(n)));
+      setCostoPan('');
       onGuardado();
     } catch (err) {
       onError(err.message);
@@ -113,18 +116,34 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
       <div className="card">
         <h2>Preparar el día</h2>
         <p className="text-muted" style={{ marginTop: -6, marginBottom: 16 }}>
-          Da de alta aquí los guisados y aguas de hoy con su precio y costo (una vez, en la mañana).
-          Las cantidades se van sumando solas en la pestaña "Vender", con cada tap.
+          Da de alta aquí los guisados y aguas de hoy con su precio y costo, y el costo del pan de
+          hoy (una vez, en la mañana). Las cantidades se van sumando solas en la pestaña "Vender",
+          con cada tap.
         </p>
-        <div style={{ marginBottom: 16 }}>
-          <label className="text-muted" htmlFor="fecha">Fecha</label><br />
-          <input
-            id="fecha"
-            type="date"
-            value={fecha}
-            onChange={(e) => setFecha(e.target.value)}
-            style={{ border: '1px solid var(--color-line)', borderRadius: 6, padding: '8px 10px', marginTop: 4 }}
-          />
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 16 }}>
+          <div>
+            <label className="text-muted" htmlFor="fecha">Fecha</label><br />
+            <input
+              id="fecha"
+              type="date"
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              style={{ border: '1px solid var(--color-line)', borderRadius: 6, padding: '8px 10px', marginTop: 4 }}
+            />
+          </div>
+          <div>
+            <label className="text-muted" htmlFor="costoPan">Costo del pan (por pieza, cambia seguido)</label><br />
+            <input
+              id="costoPan"
+              type="number"
+              min="0"
+              step="0.5"
+              placeholder="$0.00"
+              value={costoPan}
+              onChange={(e) => setCostoPan(e.target.value)}
+              style={{ border: '1px solid var(--color-line)', borderRadius: 6, padding: '8px 10px', marginTop: 4, width: 120 }}
+            />
+          </div>
         </div>
 
         <div className="section-title">Guisados</div>

@@ -57,7 +57,7 @@ async function upsertCatalogo(tabla, nombre, client) {
 
 // Registrar (o sobrescribir) la venta de un día completo para una sucursal.
 router.post('/ventas', async (req, res, next) => {
-  const { sucursal_id, fecha, guisados = [], aguas = [] } = req.body;
+  const { sucursal_id, fecha, guisados = [], aguas = [], costo_pan_unitario = 0 } = req.body;
 
   if (!sucursal_id || !fecha) {
     return res.status(400).json({ error: 'sucursal_id y fecha son requeridos.' });
@@ -69,10 +69,10 @@ router.post('/ventas', async (req, res, next) => {
 
     // Un solo registro por sucursal+fecha: si ya existe, se reemplaza su detalle.
     const ventaDia = await client.query(
-      `INSERT INTO ventas_dia (sucursal_id, fecha) VALUES ($1, $2)
-       ON CONFLICT (sucursal_id, fecha) DO UPDATE SET fecha = EXCLUDED.fecha
+      `INSERT INTO ventas_dia (sucursal_id, fecha, costo_pan_unitario) VALUES ($1, $2, $3)
+       ON CONFLICT (sucursal_id, fecha) DO UPDATE SET costo_pan_unitario = EXCLUDED.costo_pan_unitario
        RETURNING id`,
-      [sucursal_id, fecha]
+      [sucursal_id, fecha, costo_pan_unitario || 0]
     );
     const ventaDiaId = ventaDia.rows[0].id;
 
@@ -131,7 +131,7 @@ router.get('/ventas', async (req, res, next) => {
     const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
 
     const dias = await pool.query(
-      `SELECT vd.id, vd.fecha, vd.sucursal_id, s.nombre AS sucursal_nombre
+      `SELECT vd.id, vd.fecha, vd.sucursal_id, vd.costo_pan_unitario, s.nombre AS sucursal_nombre
        FROM ventas_dia vd
        JOIN sucursales s ON s.id = vd.sucursal_id
        ${where}
@@ -263,29 +263,32 @@ router.get('/resumen', async (req, res, next) => {
     }
     const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
 
-    // Ventas por día (para gráfico de tendencia): tortas vendidas y ganancia neta
+    // Ventas por día (para gráfico de tendencia): tortas vendidas y ganancia neta.
+    // El costo del pan se resta aparte porque aplica por pieza, sin importar el guisado.
     const porDia = await pool.query(
       `SELECT
          vd.fecha,
+         vd.costo_pan_unitario,
          COALESCE(SUM(vg.cantidad), 0)::int AS tortas_vendidas,
-         COALESCE(SUM(vg.cantidad * vg.precio_venta) - SUM(vg.costo_produccion), 0)::numeric AS ganancia_guisados,
+         COALESCE(SUM(vg.cantidad * vg.precio_venta) - SUM(vg.costo_produccion), 0)::numeric AS ganancia_guisados_bruta,
          COALESCE((SELECT SUM(va.cantidad * va.precio_venta) - SUM(va.costo_produccion)
                    FROM venta_agua va WHERE va.venta_dia_id = vd.id), 0)::numeric AS ganancia_aguas
        FROM ventas_dia vd
        LEFT JOIN venta_guisado vg ON vg.venta_dia_id = vd.id
        ${where}
-       GROUP BY vd.id, vd.fecha
+       GROUP BY vd.id, vd.fecha, vd.costo_pan_unitario
        ORDER BY vd.fecha ASC`,
       params
     );
 
-    // Ranking de guisados: cantidad vendida y ganancia generada
+    // Ranking de guisados: cantidad vendida y ganancia generada (ya con el costo del pan descontado,
+    // para que la comparación entre guisados sea justa).
     const guisadosWhere = where.replace(/vd\./g, 'vd.');
     const rankingGuisados = await pool.query(
       `SELECT
          g.nombre,
          SUM(vg.cantidad)::int AS cantidad_total,
-         SUM(vg.cantidad * vg.precio_venta - vg.costo_produccion)::numeric AS ganancia_total
+         SUM(vg.cantidad * (vg.precio_venta - vd.costo_pan_unitario) - vg.costo_produccion)::numeric AS ganancia_total
        FROM venta_guisado vg
        JOIN guisados g ON g.id = vg.guisado_id
        JOIN ventas_dia vd ON vd.id = vg.venta_dia_id
@@ -311,19 +314,23 @@ router.get('/resumen', async (req, res, next) => {
 
     const totales = porDia.rows.reduce(
       (acc, d) => {
+        const costoPanDia = d.tortas_vendidas * Number(d.costo_pan_unitario);
         acc.tortas_vendidas += d.tortas_vendidas;
-        acc.ganancia_total += Number(d.ganancia_guisados) + Number(d.ganancia_aguas);
+        acc.ganancia_total += Number(d.ganancia_guisados_bruta) - costoPanDia + Number(d.ganancia_aguas);
         return acc;
       },
       { tortas_vendidas: 0, ganancia_total: 0 }
     );
 
     res.json({
-      por_dia: porDia.rows.map((d) => ({
-        fecha: d.fecha,
-        tortas_vendidas: d.tortas_vendidas,
-        ganancia: Number(d.ganancia_guisados) + Number(d.ganancia_aguas),
-      })),
+      por_dia: porDia.rows.map((d) => {
+        const costoPanDia = d.tortas_vendidas * Number(d.costo_pan_unitario);
+        return {
+          fecha: d.fecha,
+          tortas_vendidas: d.tortas_vendidas,
+          ganancia: Number(d.ganancia_guisados_bruta) - costoPanDia + Number(d.ganancia_aguas),
+        };
+      }),
       ranking_guisados: rankingGuisados.rows,
       ranking_aguas: rankingAguas.rows,
       totales,

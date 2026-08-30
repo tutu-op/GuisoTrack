@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS ventas_dia (
   UNIQUE (sucursal_id, fecha)
 );
 
+-- El costo del pan varía seguido y aplica por igual a toda torta sin importar
+-- el guisado, así que se captura una sola vez por día en vez de repetirlo.
+ALTER TABLE ventas_dia ADD COLUMN IF NOT EXISTS costo_pan_unitario NUMERIC(10,2) NOT NULL DEFAULT 0;
+
 -- Guisados vendidos ese día (cantidad variable por día, sin límite fijo)
 CREATE TABLE IF NOT EXISTS venta_guisado (
   id SERIAL PRIMARY KEY,

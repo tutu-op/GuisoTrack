@@ -3,7 +3,8 @@ import { api } from '../api';
 
 function gananciaDia(dia) {
   const suma = (arr) => arr.reduce((acc, f) => acc + (f.cantidad * f.precio_venta - f.costo_produccion), 0);
-  return suma(dia.guisados) + suma(dia.aguas);
+  const costoPanTotal = tortasDia(dia) * Number(dia.costo_pan_unitario || 0);
+  return suma(dia.guisados) + suma(dia.aguas) - costoPanTotal;
 }
 
 function tortasDia(dia) {
@@ -79,6 +80,12 @@ export default function Historial({ sucursalId, refreshKey, onChange, onError })
                   <span>${(a.cantidad * a.precio_venta).toFixed(2)}</span>
                 </div>
               ))}
+              {Number(dia.costo_pan_unitario) > 0 && (
+                <div className="ticket-line">
+                  <span>Pan ({tortasDia(dia)} × ${Number(dia.costo_pan_unitario).toFixed(2)})</span>
+                  <span>−${(tortasDia(dia) * Number(dia.costo_pan_unitario)).toFixed(2)}</span>
+                </div>
+              )}
               <div className="ticket-line total">
                 <span>Ganancia neta del día</span>
                 <span>${gananciaDia(dia).toFixed(2)}</span>
