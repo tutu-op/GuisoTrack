@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { api } from './api';
 import VentaForm from './components/VentaForm.jsx';
+import VentaRapida from './components/VentaRapida.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import Historial from './components/Historial.jsx';
 import Toast from './components/Toast.jsx';
@@ -8,7 +9,7 @@ import Toast from './components/Toast.jsx';
 export default function App() {
   const [sucursales, setSucursales] = useState([]);
   const [sucursalId, setSucursalId] = useState(null);
-  const [tab, setTab] = useState('registrar');
+  const [tab, setTab] = useState('vender');
   const [toast, setToast] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -27,9 +28,9 @@ export default function App() {
   }, []);
 
   const handleVentaGuardada = () => {
-    showToast('Venta del día guardada correctamente.');
+    showToast('Día configurado. Ya puedes ir a "Vender" a marcar cada venta.');
     setRefreshKey((k) => k + 1);
-    setTab('dashboard');
+    setTab('vender');
   };
 
   const handleNuevaSucursal = async () => {
@@ -71,8 +72,11 @@ export default function App() {
       </header>
 
       <nav className="tabs">
+        <button className={tab === 'vender' ? 'active' : ''} onClick={() => setTab('vender')}>
+          Vender
+        </button>
         <button className={tab === 'registrar' ? 'active' : ''} onClick={() => setTab('registrar')}>
-          Registrar venta
+          Preparar día
         </button>
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>
           Dashboard
@@ -89,6 +93,9 @@ export default function App() {
         </div>
       )}
 
+      {sucursalId && tab === 'vender' && (
+        <VentaRapida sucursalId={sucursalId} onVenta={() => setRefreshKey((k) => k + 1)} onError={(m) => showToast(m, 'error')} />
+      )}
       {sucursalId && tab === 'registrar' && (
         <VentaForm sucursalId={sucursalId} onGuardado={handleVentaGuardada} onError={(m) => showToast(m, 'error')} />
       )}

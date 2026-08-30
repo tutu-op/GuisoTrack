@@ -22,6 +22,7 @@ export const api = {
     return request(`/ventas${qs ? `?${qs}` : ''}`);
   },
   guardarVenta: (venta) => request('/ventas', { method: 'POST', body: JSON.stringify(venta) }),
+  incrementarItem: (payload) => request('/ventas/item', { method: 'PATCH', body: JSON.stringify(payload) }),
   borrarVenta: (id) => request(`/ventas/${id}`, { method: 'DELETE' }),
   getResumen: (params = {}) => {
     const qs = new URLSearchParams(params).toString();

@@ -127,7 +127,11 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
   return (
     <form onSubmit={handleSubmit}>
       <div className="card">
-        <h2>Registrar venta del día</h2>
+        <h2>Preparar el día</h2>
+        <p className="text-muted" style={{ marginTop: -6, marginBottom: 16 }}>
+          Da de alta aquí los guisados y aguas de hoy con su precio y costo (una vez, en la mañana).
+          Ya después, en la pestaña "Vender", solo le das tap a cada venta según va pasando.
+        </p>
         <div style={{ marginBottom: 16 }}>
           <label className="text-muted" htmlFor="fecha">Fecha</label><br />
           <input

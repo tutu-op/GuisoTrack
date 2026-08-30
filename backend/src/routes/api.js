@@ -167,6 +167,80 @@ router.delete('/ventas/:id', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// Modo "venta rápida": suma o resta 1 (o el delta indicado) a un ítem del día,
+// sin tener que reenviar todo el detalle del día. Pensado para usarse en el
+// momento, tap por tap, mientras hay clientes.
+router.patch('/ventas/item', async (req, res, next) => {
+  const { sucursal_id, fecha, tipo, nombre, delta = 1 } = req.body;
+
+  if (!sucursal_id || !fecha || !tipo || !nombre) {
+    return res.status(400).json({ error: 'sucursal_id, fecha, tipo y nombre son requeridos.' });
+  }
+  if (!['guisado', 'agua'].includes(tipo)) {
+    return res.status(400).json({ error: 'tipo debe ser "guisado" o "agua".' });
+  }
+
+  const tablaDetalle = tipo === 'guisado' ? 'venta_guisado' : 'venta_agua';
+  const tablaCatalogo = tipo === 'guisado' ? 'guisados' : 'aguas';
+  const columnaId = tipo === 'guisado' ? 'guisado_id' : 'agua_id';
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const diaRes = await client.query(
+      'SELECT id FROM ventas_dia WHERE sucursal_id = $1 AND fecha = $2',
+      [sucursal_id, fecha]
+    );
+    if (diaRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Todavía no hay un día configurado. Primero registra la venta base del día.' });
+    }
+    const ventaDiaId = diaRes.rows[0].id;
+
+    const catalogoRes = await client.query(
+      `SELECT id FROM ${tablaCatalogo} WHERE LOWER(nombre) = LOWER($1)`,
+      [nombre]
+    );
+    if (catalogoRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: `"${nombre}" no está en el catálogo todavía.` });
+    }
+    const itemId = catalogoRes.rows[0].id;
+
+    const filaRes = await client.query(
+      `SELECT id, cantidad FROM ${tablaDetalle} WHERE venta_dia_id = $1 AND ${columnaId} = $2`,
+      [ventaDiaId, itemId]
+    );
+
+    let filaActualizada;
+    if (filaRes.rows.length === 0) {
+      const nuevaCantidad = Math.max(0, delta);
+      const insertado = await client.query(
+        `INSERT INTO ${tablaDetalle} (venta_dia_id, ${columnaId}, cantidad, precio_venta, costo_produccion)
+         VALUES ($1, $2, $3, 0, 0) RETURNING cantidad`,
+        [ventaDiaId, itemId, nuevaCantidad]
+      );
+      filaActualizada = insertado.rows[0];
+    } else {
+      const nuevaCantidad = Math.max(0, filaRes.rows[0].cantidad + delta);
+      const actualizado = await client.query(
+        `UPDATE ${tablaDetalle} SET cantidad = $1 WHERE id = $2 RETURNING cantidad`,
+        [nuevaCantidad, filaRes.rows[0].id]
+      );
+      filaActualizada = actualizado.rows[0];
+    }
+
+    await client.query('COMMIT');
+    res.json({ nombre, cantidad: filaActualizada.cantidad });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
 // ---------- Resumen / dashboard ----------
 
 router.get('/resumen', async (req, res, next) => {

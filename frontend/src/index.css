@@ -335,3 +335,63 @@ tr:hover td { background: rgba(193, 68, 14, 0.04); }
   width: 100%;
   height: 260px;
 }
+
+/* Modo venta rápida (tap) */
+.tap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.tap-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  padding: 14px;
+  text-align: center;
+  background: var(--color-bg);
+}
+
+.tap-nombre {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.tap-precio {
+  color: var(--color-ink-soft);
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.tap-controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.tap-cantidad {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  min-width: 36px;
+}
+
+.tap-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  color: white;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.tap-btn:active { transform: scale(0.92); }
+.tap-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.tap-btn-mas { background: var(--color-chile); }
+.tap-btn-menos { background: var(--color-ink-soft); }
