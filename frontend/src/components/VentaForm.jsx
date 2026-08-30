@@ -8,7 +8,7 @@ function hoyISO() {
 }
 
 function filaVacia(nombre = '') {
-  return { nombre, cantidad: '', precio_venta: '', costo_produccion: '' };
+  return { nombre, precio_venta: '', costo_produccion: '' };
 }
 
 export default function VentaForm({ sucursalId, onGuardado, onError }) {
@@ -37,16 +37,6 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
   const agregarFila = (setLista) => setLista((prev) => [...prev, filaVacia()]);
   const quitarFila = (setLista, idx) => setLista((prev) => prev.filter((_, i) => i !== idx));
 
-  const totalEstimado = () => {
-    const sum = (lista) => lista.reduce((acc, f) => {
-      const cant = Number(f.cantidad) || 0;
-      const precio = Number(f.precio_venta) || 0;
-      const costo = Number(f.costo_produccion) || 0;
-      return acc + (cant * precio - costo);
-    }, 0);
-    return sum(guisados) + sum(aguas);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGuardando(true);
@@ -55,7 +45,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
         .filter((f) => f.nombre.trim())
         .map((f) => ({
           nombre: f.nombre.trim(),
-          cantidad: Number(f.cantidad) || 0,
+          cantidad: 0,
           precio_venta: Number(f.precio_venta) || 0,
           costo_produccion: Number(f.costo_produccion) || 0,
         }));
@@ -81,7 +71,6 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
     <>
       <div className="field-labels-row">
         <span>Nombre</span>
-        <span>Cantidad vendida</span>
         <span>Precio venta (c/u)</span>
         <span>Costo producción (total)</span>
         <span></span>
@@ -96,11 +85,6 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
               value={fila.nombre}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'nombre', e.target.value)}
             />
-          </div>
-          <div>
-            <span className="col-label">Cantidad</span>
-            <input type="number" min="0" placeholder="0" value={fila.cantidad}
-              onChange={(e) => actualizarFila(lista, setLista, idx, 'cantidad', e.target.value)} />
           </div>
           <div>
             <span className="col-label">Precio venta</span>
@@ -130,7 +114,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
         <h2>Preparar el día</h2>
         <p className="text-muted" style={{ marginTop: -6, marginBottom: 16 }}>
           Da de alta aquí los guisados y aguas de hoy con su precio y costo (una vez, en la mañana).
-          Ya después, en la pestaña "Vender", solo le das tap a cada venta según va pasando.
+          Las cantidades se van sumando solas en la pestaña "Vender", con cada tap.
         </p>
         <div style={{ marginBottom: 16 }}>
           <label className="text-muted" htmlFor="fecha">Fecha</label><br />
@@ -154,7 +138,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
 
         <div className="section-title">Agua fresca</div>
         <p className="text-muted" style={{ marginTop: -4, marginBottom: 10 }}>
-          Si un día no vendes alguna, déjala en 0 (o quítala con "Quitar" si ya no la manejas).
+          Si un día no vendes alguna, quítala con "Quitar".
         </p>
         <datalist id="catalogo-aguas">
           {catalogoAguas.map((n) => <option key={n} value={n} />)}
@@ -164,13 +148,10 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
           + Agregar agua
         </button>
 
-        <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ marginTop: 20 }}>
           <button type="submit" className="btn btn-primary" disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Guardar venta del día'}
+            {guardando ? 'Guardando…' : 'Guardar configuración del día'}
           </button>
-          <span className="text-muted">
-            Ganancia estimada del día: <strong>${totalEstimado().toFixed(2)}</strong>
-          </span>
         </div>
       </div>
     </form>

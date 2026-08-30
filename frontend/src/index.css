@@ -204,7 +204,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .form-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 8px;
   margin-bottom: 8px;
   align-items: center;
@@ -259,7 +259,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .field-labels-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 8px;
   font-size: 0.72rem;
   color: var(--color-ink-soft);
