@@ -116,9 +116,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
       <div className="card">
         <h2>Preparar el día</h2>
         <p className="text-muted" style={{ marginTop: -6, marginBottom: 16 }}>
-          Da de alta aquí los guisados y aguas de hoy con su precio y costo, y el costo del pan de
-          hoy (una vez, en la mañana). Las cantidades se van sumando solas en la pestaña "Vender",
-          con cada tap.
+          
         </p>
         <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
@@ -132,7 +130,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
             />
           </div>
           <div>
-            <label className="text-muted" htmlFor="costoPan">Costo del pan (por pieza, cambia seguido)</label><br />
+            <label className="text-muted" htmlFor="costoPan">Costo del pan (Por pieza)</label><br />
             <input
               id="costoPan"
               type="number"
@@ -157,7 +155,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
 
         <div className="section-title">Agua fresca</div>
         <p className="text-muted" style={{ marginTop: -4, marginBottom: 10 }}>
-          Si un día no vendes alguna, quítala con "Quitar".
+         
         </p>
         <datalist id="catalogo-aguas">
           {catalogoAguas.map((n) => <option key={n} value={n} />)}
