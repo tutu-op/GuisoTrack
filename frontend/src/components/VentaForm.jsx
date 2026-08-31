@@ -91,12 +91,12 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
           </div>
           <div>
             <span className="col-label">Precio venta</span>
-            <input type="number" min="0" step="0.5" placeholder="$0.00" value={fila.precio_venta}
+            <input type="number" min="0" step="0.01" placeholder="$0.00" value={fila.precio_venta}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'precio_venta', e.target.value)} />
           </div>
           <div>
             <span className="col-label">Costo producción</span>
-            <input type="number" min="0" step="0.5" placeholder="$0.00" value={fila.costo_produccion}
+            <input type="number" min="0" step="0.01" placeholder="$0.00" value={fila.costo_produccion}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'costo_produccion', e.target.value)} />
           </div>
           <div>
