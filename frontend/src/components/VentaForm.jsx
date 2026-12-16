@@ -71,12 +71,12 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
     }
   };
 
-  const renderFilas = (lista, setLista, datalistId) => (
+  const renderFilas = (lista, setLista, datalistId, costoLabel = 'Costo producción (total)') => (
     <>
       <div className="field-labels-row">
         <span>Nombre</span>
         <span>Precio venta (c/u)</span>
-        <span>Costo producción (total)</span>
+        <span>{costoLabel}</span>
         <span></span>
       </div>
       {lista.map((fila, idx) => (
@@ -97,7 +97,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
               onChange={(e) => actualizarFila(lista, setLista, idx, 'precio_venta', e.target.value)} />
           </div>
           <div>
-            <span className="col-label">Costo producción</span>
+            <span className="col-label">{costoLabel}</span>
             <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="$0.00" aria-label="Costo de producción" value={fila.costo_produccion}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'costo_produccion', e.target.value)} />
           </div>
@@ -152,7 +152,7 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
         <datalist id="catalogo-aguas">
           {catalogoAguas.map((n) => <option key={n} value={n} />)}
         </datalist>
-        {renderFilas(aguas, setAguas, 'catalogo-aguas')}
+        {renderFilas(aguas, setAguas, 'catalogo-aguas', 'Costo por bote')}
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => agregarFila(setAguas)} style={{ marginTop: 4 }}>
           <IconPlus size={16} /> Agregar agua
         </button>

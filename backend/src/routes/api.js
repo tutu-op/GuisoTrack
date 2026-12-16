@@ -271,7 +271,7 @@ router.get('/resumen', async (req, res, next) => {
          vd.costo_pan_unitario,
          COALESCE(SUM(vg.cantidad), 0)::int AS tortas_vendidas,
          COALESCE(SUM(vg.cantidad * vg.precio_venta) - SUM(vg.costo_produccion), 0)::numeric AS ganancia_guisados_bruta,
-         COALESCE((SELECT SUM(va.cantidad * va.precio_venta) - SUM(va.costo_produccion)
+         COALESCE((SELECT SUM(va.cantidad * (va.precio_venta - va.costo_produccion))
                    FROM venta_agua va WHERE va.venta_dia_id = vd.id), 0)::numeric AS ganancia_aguas
        FROM ventas_dia vd
        LEFT JOIN venta_guisado vg ON vg.venta_dia_id = vd.id
@@ -302,7 +302,7 @@ router.get('/resumen', async (req, res, next) => {
       `SELECT
          a.nombre,
          SUM(va.cantidad)::int AS cantidad_total,
-         SUM(va.cantidad * va.precio_venta - va.costo_produccion)::numeric AS ganancia_total
+         SUM(va.cantidad * (va.precio_venta - va.costo_produccion))::numeric AS ganancia_total
        FROM venta_agua va
        JOIN aguas a ON a.id = va.agua_id
        JOIN ventas_dia vd ON vd.id = va.venta_dia_id

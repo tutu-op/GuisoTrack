@@ -5,9 +5,12 @@ import { IconTrash, IconChevron, IconHistory } from './Icons.jsx';
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function gananciaDia(dia) {
+  // Guisados: costo_produccion es el total de la olla del día.
+  // Aguas: costo_produccion es por bote, así que se multiplica por la cantidad.
   const suma = (arr) => arr.reduce((acc, f) => acc + (f.cantidad * f.precio_venta - f.costo_produccion), 0);
+  const sumaAguas = (arr) => arr.reduce((acc, f) => acc + f.cantidad * (f.precio_venta - f.costo_produccion), 0);
   const costoPanTotal = tortasDia(dia) * Number(dia.costo_pan_unitario || 0);
-  return suma(dia.guisados) + suma(dia.aguas) - costoPanTotal;
+  return suma(dia.guisados) + sumaAguas(dia.aguas) - costoPanTotal;
 }
 
 function tortasDia(dia) {
