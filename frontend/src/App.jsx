@@ -5,6 +5,14 @@ import VentaRapida from './components/VentaRapida.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import Historial from './components/Historial.jsx';
 import Toast from './components/Toast.jsx';
+import { IconTap, IconClipboard, IconChart, IconHistory, IconStore, IconPlus, IconSandwich } from './components/Icons.jsx';
+
+const TABS = [
+  { id: 'vender', label: 'Vender', Icon: IconTap },
+  { id: 'registrar', label: 'Preparar día', Icon: IconClipboard },
+  { id: 'dashboard', label: 'Dashboard', Icon: IconChart },
+  { id: 'historial', label: 'Historial', Icon: IconHistory },
+];
 
 export default function App() {
   const [sucursales, setSucursales] = useState([]);
@@ -50,12 +58,16 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
-          <span className="eyebrow">GuisoTrack</span>
-          <h1>Control de ventas</h1>
+        <div className="brand">
+          <div className="brand-mark"><IconSandwich size={26} /></div>
+          <div>
+            <span className="eyebrow">GuisoTrack</span>
+            <h1>Control de ventas</h1>
+          </div>
         </div>
         <div className="sucursal-picker">
-          <label htmlFor="sucursal">Sucursal:</label>
+          <IconStore size={18} />
+          <label htmlFor="sucursal" className="sr-only" style={{ position: 'absolute', left: -9999 }}>Sucursal</label>
           <select
             id="sucursal"
             value={sucursalId || ''}
@@ -65,31 +77,31 @@ export default function App() {
               <option key={s.id} value={s.id}>{s.nombre}</option>
             ))}
           </select>
-          <button className="btn btn-ghost btn-sm" onClick={handleNuevaSucursal}>
-            + Sucursal
+          <button className="btn btn-ghost btn-sm" onClick={handleNuevaSucursal} aria-label="Agregar sucursal">
+            <IconPlus size={16} /> Sucursal
           </button>
         </div>
       </header>
 
-      <nav className="tabs">
-        <button className={tab === 'vender' ? 'active' : ''} onClick={() => setTab('vender')}>
-          Vender
-        </button>
-        <button className={tab === 'registrar' ? 'active' : ''} onClick={() => setTab('registrar')}>
-          Preparar día
-        </button>
-        <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>
-          Dashboard
-        </button>
-        <button className={tab === 'historial' ? 'active' : ''} onClick={() => setTab('historial')}>
-          Historial
-        </button>
+      <nav className="tabs" aria-label="Secciones">
+        {TABS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            className={tab === id ? 'active' : ''}
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => setTab(id)}
+          >
+            <Icon size={20} />
+            <span>{label}</span>
+          </button>
+        ))}
       </nav>
 
       {!sucursalId && (
-        <div className="empty-state">
-          <span className="eyebrow">Cargando…</span>
-          <p>Conectando con la base de datos.</p>
+        <div className="card">
+          <div className="skeleton" style={{ width: '40%' }} />
+          <div className="skeleton" />
+          <div className="skeleton" style={{ width: '70%' }} />
         </div>
       )}
 

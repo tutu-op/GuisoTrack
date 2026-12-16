@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
+import { IconTrash, IconChevron, IconHistory } from './Icons.jsx';
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function gananciaDia(dia) {
   const suma = (arr) => arr.reduce((acc, f) => acc + (f.cantidad * f.precio_venta - f.costo_produccion), 0);
@@ -35,12 +38,21 @@ export default function Historial({ sucursalId, refreshKey, onChange, onError })
     }
   };
 
-  if (cargando) return <div className="card"><p className="text-muted">Cargando historial…</p></div>;
+  if (cargando) {
+    return (
+      <div className="card">
+        <div className="skeleton" style={{ width: '30%' }} />
+        <div className="skeleton" />
+        <div className="skeleton" style={{ width: '60%' }} />
+      </div>
+    );
+  }
 
   if (ventas.length === 0) {
     return (
       <div className="card">
         <div className="empty-state">
+          <div className="empty-icon"><IconHistory size={30} /></div>
           <span className="eyebrow">Todavía no hay registros</span>
           <p>Los días que registres van a aparecer aquí.</p>
         </div>
@@ -50,50 +62,71 @@ export default function Historial({ sucursalId, refreshKey, onChange, onError })
 
   return (
     <div>
-      {ventas.map((dia) => (
-        <div className="card" key={dia.id}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-            onClick={() => setAbierto(abierto === dia.id ? null : dia.id)}>
-            <div>
-              <strong>{dia.fecha}</strong>
-              <span className="text-muted" style={{ marginLeft: 10 }}>
-                {tortasDia(dia)} tortas · ganancia ${gananciaDia(dia).toFixed(2)}
-              </span>
+      {ventas.map((dia) => {
+        const [, m, d] = String(dia.fecha).slice(0, 10).split('-');
+        const ganancia = gananciaDia(dia);
+        const open = abierto === dia.id;
+        return (
+          <div className="card" key={dia.id}>
+            <div className="hist-row">
+              <button
+                type="button"
+                className="hist-row"
+                aria-expanded={open}
+                onClick={() => setAbierto(open ? null : dia.id)}
+              >
+                <div className="hist-date">
+                  <div className="hist-day"><b>{d}</b><small>{MESES[Number(m) - 1] || ''}</small></div>
+                  <div>
+                    <strong>{String(dia.fecha).slice(0, 10)}</strong>
+                    <div className="hist-meta">
+                      <span className="chip">{tortasDia(dia)} tortas</span>
+                      <span className="chip green num">ganancia ${ganancia.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+                <IconChevron className={`chev ${open ? 'open' : ''}`} />
+              </button>
+              <button
+                className="btn btn-danger btn-icon"
+                onClick={() => borrar(dia.id)}
+                aria-label={`Borrar registro del ${dia.fecha}`}
+                title="Borrar"
+              >
+                <IconTrash size={18} />
+              </button>
             </div>
-            <button className="btn btn-ghost btn-sm" onClick={(e) => { e.stopPropagation(); borrar(dia.id); }}>
-              Borrar
-            </button>
-          </div>
 
-          {abierto === dia.id && (
-            <div className="ticket" style={{ marginTop: 14 }}>
-              <div className="ticket-title">Detalle — {dia.fecha}</div>
-              {dia.guisados.map((g, i) => (
-                <div className="ticket-line" key={`g${i}`}>
-                  <span>{g.cantidad} × {g.nombre}</span>
-                  <span>${(g.cantidad * g.precio_venta).toFixed(2)}</span>
+            {open && (
+              <div className="ticket" style={{ marginTop: 16 }}>
+                <div className="ticket-title">Detalle — {String(dia.fecha).slice(0, 10)}</div>
+                {dia.guisados.map((g, i) => (
+                  <div className="ticket-line" key={`g${i}`}>
+                    <span>{g.cantidad} × {g.nombre}</span>
+                    <span>${(g.cantidad * g.precio_venta).toFixed(2)}</span>
+                  </div>
+                ))}
+                {dia.aguas.map((a, i) => (
+                  <div className="ticket-line" key={`a${i}`}>
+                    <span>{a.cantidad} × Agua de {a.nombre}</span>
+                    <span>${(a.cantidad * a.precio_venta).toFixed(2)}</span>
+                  </div>
+                ))}
+                {Number(dia.costo_pan_unitario) > 0 && (
+                  <div className="ticket-line neg">
+                    <span>Pan ({tortasDia(dia)} × ${Number(dia.costo_pan_unitario).toFixed(2)})</span>
+                    <span>−${(tortasDia(dia) * Number(dia.costo_pan_unitario)).toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="ticket-line total">
+                  <span>Ganancia neta del día</span>
+                  <span>${ganancia.toFixed(2)}</span>
                 </div>
-              ))}
-              {dia.aguas.map((a, i) => (
-                <div className="ticket-line" key={`a${i}`}>
-                  <span>{a.cantidad} × Agua de {a.nombre}</span>
-                  <span>${(a.cantidad * a.precio_venta).toFixed(2)}</span>
-                </div>
-              ))}
-              {Number(dia.costo_pan_unitario) > 0 && (
-                <div className="ticket-line">
-                  <span>Pan ({tortasDia(dia)} × ${Number(dia.costo_pan_unitario).toFixed(2)})</span>
-                  <span>−${(tortasDia(dia) * Number(dia.costo_pan_unitario)).toFixed(2)}</span>
-                </div>
-              )}
-              <div className="ticket-line total">
-                <span>Ganancia neta del día</span>
-                <span>${gananciaDia(dia).toFixed(2)}</span>
               </div>
-            </div>
-          )}
-        </div>
-      ))}
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../api';
+import { IconSandwich, IconCup, IconPlus, IconX, IconCheck } from './Icons.jsx';
 
 const AGUAS_DEFAULT = ['Taro', 'Jazmín', 'Horchata', 'Horchata fresa'];
 
@@ -85,24 +86,25 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
             <input
               list={datalistId}
               placeholder="Nombre"
+              aria-label="Nombre"
               value={fila.nombre}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'nombre', e.target.value)}
             />
           </div>
           <div>
             <span className="col-label">Precio venta</span>
-            <input type="number" min="0" step="0.01" placeholder="$0.00" value={fila.precio_venta}
+            <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="$0.00" aria-label="Precio de venta" value={fila.precio_venta}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'precio_venta', e.target.value)} />
           </div>
           <div>
             <span className="col-label">Costo producción</span>
-            <input type="number" min="0" step="0.01" placeholder="$0.00" value={fila.costo_produccion}
+            <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="$0.00" aria-label="Costo de producción" value={fila.costo_produccion}
               onChange={(e) => actualizarFila(lista, setLista, idx, 'costo_produccion', e.target.value)} />
           </div>
           <div>
             {lista.length > 1 && (
-              <button type="button" className="btn btn-danger btn-sm" onClick={() => quitarFila(setLista, idx)}>
-                Quitar
+              <button type="button" className="btn btn-danger btn-icon" onClick={() => quitarFila(setLista, idx)} aria-label="Quitar fila" title="Quitar">
+                <IconX size={18} />
               </button>
             )}
           </div>
@@ -115,58 +117,49 @@ export default function VentaForm({ sucursalId, onGuardado, onError }) {
     <form onSubmit={handleSubmit}>
       <div className="card">
         <h2>Preparar el día</h2>
-        <p className="text-muted" style={{ marginTop: -6, marginBottom: 16 }}>
-          
-        </p>
-        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 16 }}>
-          <div>
-            <label className="text-muted" htmlFor="fecha">Fecha</label><br />
-            <input
-              id="fecha"
-              type="date"
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-              style={{ border: '1px solid var(--color-line)', borderRadius: 6, padding: '8px 10px', marginTop: 4 }}
-            />
+        <div className="field-group">
+          <div className="field">
+            <label htmlFor="fecha">Fecha</label>
+            <input id="fecha" className="input" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </div>
-          <div>
-            <label className="text-muted" htmlFor="costoPan">Costo del pan (Por pieza)</label><br />
+          <div className="field">
+            <label htmlFor="costoPan">Costo del pan (por pieza)</label>
             <input
               id="costoPan"
+              className="input"
               type="number"
+              inputMode="decimal"
               min="0"
-              step="0.5"
+              step="0.01"
               placeholder="$0.00"
               value={costoPan}
               onChange={(e) => setCostoPan(e.target.value)}
-              style={{ border: '1px solid var(--color-line)', borderRadius: 6, padding: '8px 10px', marginTop: 4, width: 120 }}
+              style={{ maxWidth: 180 }}
             />
           </div>
         </div>
 
-        <div className="section-title">Guisados</div>
+        <div className="section-title"><IconSandwich size={20} /> Guisados</div>
         <datalist id="catalogo-guisados">
           {catalogoGuisados.map((n) => <option key={n} value={n} />)}
         </datalist>
         {renderFilas(guisados, setGuisados, 'catalogo-guisados')}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => agregarFila(setGuisados)} style={{ marginTop: 8 }}>
-          + Agregar guisado
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => agregarFila(setGuisados)} style={{ marginTop: 4 }}>
+          <IconPlus size={16} /> Agregar guisado
         </button>
 
-        <div className="section-title">Agua fresca</div>
-        <p className="text-muted" style={{ marginTop: -4, marginBottom: 10 }}>
-         
-        </p>
+        <div className="section-title"><IconCup size={20} /> Agua fresca</div>
         <datalist id="catalogo-aguas">
           {catalogoAguas.map((n) => <option key={n} value={n} />)}
         </datalist>
         {renderFilas(aguas, setAguas, 'catalogo-aguas')}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => agregarFila(setAguas)} style={{ marginTop: 8 }}>
-          + Agregar agua
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => agregarFila(setAguas)} style={{ marginTop: 4 }}>
+          <IconPlus size={16} /> Agregar agua
         </button>
 
-        <div style={{ marginTop: 20 }}>
-          <button type="submit" className="btn btn-primary" disabled={guardando}>
+        <div style={{ marginTop: 28, paddingTop: 20, borderTop: '1px solid var(--color-line)' }}>
+          <button type="submit" className="btn btn-primary btn-lg" disabled={guardando}>
+            <IconCheck size={20} />
             {guardando ? 'Guardando…' : 'Guardar configuración del día'}
           </button>
         </div>
