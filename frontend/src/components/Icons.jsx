@@ -27,3 +27,4 @@ export const IconCalendar = make(<><rect x="3" y="4" width="18" height="18" rx="
 export const IconCheck = make(<><path d="M20 6L9 17l-5-5" /></>);
 export const IconAlert = make(<><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></>);
 export const IconX = make(<><path d="M18 6L6 18M6 6l12 12" /></>);
+export const IconBulb = make(<><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></>);

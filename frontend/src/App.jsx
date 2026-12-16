@@ -3,14 +3,16 @@ import { api } from './api';
 import VentaForm from './components/VentaForm.jsx';
 import VentaRapida from './components/VentaRapida.jsx';
 import Dashboard from './components/Dashboard.jsx';
+import Analisis from './components/Analisis.jsx';
 import Historial from './components/Historial.jsx';
 import Toast from './components/Toast.jsx';
-import { IconTap, IconClipboard, IconChart, IconHistory, IconStore, IconPlus, IconSandwich } from './components/Icons.jsx';
+import { IconTap, IconClipboard, IconChart, IconBulb, IconHistory, IconStore, IconPlus, IconSandwich } from './components/Icons.jsx';
 
 const TABS = [
   { id: 'vender', label: 'Vender', Icon: IconTap },
   { id: 'registrar', label: 'Preparar día', Icon: IconClipboard },
   { id: 'dashboard', label: 'Dashboard', Icon: IconChart },
+  { id: 'analisis', label: 'Análisis', Icon: IconBulb },
   { id: 'historial', label: 'Historial', Icon: IconHistory },
 ];
 
@@ -113,6 +115,9 @@ export default function App() {
       )}
       {sucursalId && tab === 'dashboard' && (
         <Dashboard sucursalId={sucursalId} refreshKey={refreshKey} onError={(m) => showToast(m, 'error')} />
+      )}
+      {sucursalId && tab === 'analisis' && (
+        <Analisis sucursalId={sucursalId} refreshKey={refreshKey} onError={(m) => showToast(m, 'error')} />
       )}
       {sucursalId && tab === 'historial' && (
         <Historial sucursalId={sucursalId} refreshKey={refreshKey} onChange={() => setRefreshKey((k) => k + 1)} onError={(m) => showToast(m, 'error')} />

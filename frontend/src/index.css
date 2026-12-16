@@ -151,10 +151,11 @@ button { cursor: pointer; }
   .app-shell { padding-bottom: 110px; }
   .tabs {
     position: fixed;
-    left: 12px; right: 12px;
+    left: 8px; right: 8px;
     bottom: calc(12px + env(safe-area-inset-bottom));
     width: auto;
     margin: 0;
+    padding: 4px;
     z-index: 40;
     justify-content: space-between;
     border-radius: 22px;
@@ -165,8 +166,8 @@ button { cursor: pointer; }
     flex: 1;
     flex-direction: column;
     gap: 2px;
-    padding: 8px 4px;
-    font-size: 0.72rem;
+    padding: 6px 2px;
+    font-size: 0.68rem;
     border-radius: 16px;
   }
   .tabs button.active { background: var(--color-chile); }
